@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JST (BPS-14) Practice Test - Fiaz Ali Ghoto</title>
+    <style>
+        :root { --right: #27ae60; --wrong: #e74c3c; --primary: #2c3e50; --secondary: #3498db; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .quiz-card { width: 100%; max-width: 850px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; }
+        .score-box { position: fixed; top: 20px; right: 20px; background: var(--primary); color: white; padding: 15px; border-radius: 10px; font-weight: bold; z-index: 1000; text-align: center; display: none; }
+        #start-screen { text-align: center; padding: 20px 0; }
+        .main-heading { color: #c0392b; font-size: 1.8rem; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; }
+        .header-name { color: var(--secondary); font-size: 2.2rem; margin-bottom: 20px; }
+        input[type="text"] { padding: 12px; width: 280px; border: 2px solid #ddd; border-radius: 5px; font-size: 1rem; margin-bottom: 20px; outline: none; }
+        .passage-box { background: #fffde7; padding: 20px; border: 1px solid #ffe082; border-radius: 8px; margin-bottom: 25px; line-height: 1.6; font-size: 1.05rem; color: #333; text-align: left; }
+        .section-title { background: var(--primary); color: white; padding: 8px 15px; border-radius: 5px; display: inline-block; margin-bottom: 15px; font-size: 0.9rem; }
+        .q-text { font-size: 1.2rem; font-weight: bold; margin: 20px 0; color: var(--primary); border-left: 5px solid var(--secondary); padding-left: 15px; }
+        .options { list-style: none; padding: 0; }
+        .options li { padding: 15px; border: 2px solid #edeff0; border-radius: 10px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; font-size: 1.1rem; background: #fff; }
+        .options li.correct { background: #d4edda !important; border-color: var(--right) !important; color: #155724; font-weight: bold; }
+        .options li.incorrect { background: #f8d7da !important; border-color: var(--wrong) !important; color: #721c24; }
+        .disabled { pointer-events: none; }
+        .explanation-box { margin-top: 20px; padding: 20px; border-radius: 8px; background: #eef2f7; border-left: 5px solid var(--primary); display: none; }
+        .nav-btn { background: var(--secondary); color: white; border: none; padding: 15px 35px; border-radius: 8px; cursor: pointer; float: right; margin-top: 10px; font-weight: bold; font-size: 1rem; }
+        #final-screen { text-align: center; display: none; padding: 50px 0; }
+    </style>
+</head>
+<body>
+
+<div class="score-box" id="score-float">Live Score: <span id="live-score">0</span></div>
+
+<div class="quiz-card">
+    <div id="start-screen">
+        <div class="main-heading">10 APRIL 2026 PAST PAPER JST FREE TEST</div>
+        <h1 class="header-name">Fiaz Ali Ghoto</h1>
+        <hr style="width: 50%; margin: 20px auto; border: 0; border-top: 1px solid #eee;">
+        
+          <div class="passage-box">
+    <h3>READING COMPREHENSION (Official Text)</h3>
+    <p>"I Have a Dream" is a public speech that was delivered by American civil rights activist Martin Luther King Jr. during the March on Washington for Jobs and Freedom on August 28, 1963. In the speech, King called for civil and economic rights and an end to racism in the United States. Delivered to over 250,000 civil rights supporters from the steps of the Lincoln Memorial in Washington, D.C., the speech was a defining moment of the civil rights movement and among the most iconic speeches in American history.</p>
+    <p>King's vision was a country where his children would one day live in a nation where they would not be judged by the color of their skin but by the content of their character. He emphasized that the struggle for liberty and equality must be met with dignity and discipline, avoiding physical violence but maintaining a relentless pursuit of justice for all citizens, regardless of their background.</p>
+</div>>
+
+        <p>Enter your name to start. Your progress will be saved automatically.</p>
+        <input type="text" id="username" placeholder="Type your name..." required><br>
+        <button class="nav-btn" style="float:none" onclick="startQuiz()">Begin Test</button>
+    </div>
+
+    <div id="quiz-area" style="display:none;">
+        <div id="section-label" class="section-title">Loading...</div>
+        <div id="progress" style="font-weight:bold; color:#7f8c8d; margin-bottom: 5px;">Question 1</div>
+        <div id="question-container">
+            <div class="q-text" id="q-text"></div>
+            <ul class="options" id="options-list"></ul>
+        </div>
+        <div class="explanation-box" id="explanation-box">
+            <b>Explanation:</b> <span id="exp-text"></span>
+        </div>
+        <button class="nav-btn" id="next-btn" onclick="nextQuestion()" style="display:none;">Next Question →</button>
+    </div>
+
+    <div id="final-screen">
+        <h1>Test Completed!</h1>
+        <p id="thank-you" style="font-size: 1.2rem;"></p>
+        <div style="font-size: 3.5rem; color: var(--right); margin: 20px 0;" id="total-score"></div>
+        <p>Aapka result successfully sheet mein save kar diya gaya hai.</p>
+        <button class="nav-btn" style="float:none; background: var(--primary);" onclick="location.reload()">Take Test Again</button>
+    </div>
+</div>
+
+<script>
+// Updated Script URL
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwsvR2jKu-S-ZQhYuKW5PtCAeDlhmYI7yBF5INDTBXIRmfXJxH4yMvF8xNmu_KGQF1t/exec";
+
+let userName = "";
+let currentIdx = 0;
+let score = 0;
+let hasFinished = false;
+
+const quizData = [
+   // ENGLISH
+    { section: "English", q: "The theme of the first paragraph is about:", a: "c", exp: "It highlights the deprivation of basic rights.", options: { a: "Segregation of African and Americans", b: "Discrimination inflicted by Americans", c: "Deprivation of basic rights of Africans", d: "African and Americans harmony" } },
+    { section: "English", q: "The theme of the second paragraph is about:", a: "b", exp: "It focuses on freedom, equality, and peace.", options: { a: "Character, justice and hope", b: "Freedom, equality and peace", c: "Vision, judgement and slavery", d: "Equality, hostility and struggle" } },
+    { section: "English", q: "Had there been a violence call by Martin, then there would have been:", a: "a", exp: "Violence leads to chaos and less support.", options: { a: "Chaos and less support from people", b: "Rise in credibility", c: "Dominancy over people", d: "Harmony in both nations" } },
+    { section: "English", q: "The last sentence is about:", a: "a", exp: "It refers to universal (global) human rights.", options: { a: "Human rights globally", b: "Human rights in the US", c: "Human rights of Black citizens", d: "Human rights locally" } },
+    { section: "English", q: "Meaning of 'vociferous':", a: "a", exp: "Vociferous means loud and forceful (Vehement).", options: { a: "Vehement", b: "Deep", c: "Silent", d: "High" } },
+    { section: "English", q: "Identify the adjective: 'What book are you reading?'", a: "a", exp: "'What' functions as an interrogative adjective here.", options: { a: "What", b: "Reading", c: "In", d: "Library" } },
+    { section: "English", q: "Correct punctuation:", a: "d", exp: "Proper direct speech needs a comma and capital letter.", options: { a: "He said to me \"he listens...\"", b: "He said to me, he listens...", c: "He said to me, \"he listens...\"", d: "He said to me, \"He listens music every night.\"" } },
+    { section: "English", q: "Change into Future Perfect Continuous:", a: "c", exp: "Formula: Subject + will have been + V-ing.", options: { a: "You will be working", b: "You have been working", c: "You will have been working with him since noon", d: "You will has been working" } },
+    { section: "English", q: "Change the Voice: 'He was driving a car...'", a: "a", exp: "Past continuous becomes 'was being driven'.", options: { a: "A car was being driven by him...", b: "A car was driving by him", c: "A car was driven by me", d: "A car is driven by him" } },
+    { section: "English", q: "Change the Narration: Kashif said to me, 'Will you come...?'", a: "d", exp: "Interrogative uses 'asked/if' and tomorrow becomes 'following day'.", options: { a: "Kashif told...", b: "Kashif told...", c: "Kashif inquired...", d: "Kashif asked me if I would go with them the following day" } },
+
+    // GK
+    { section: "General Knowledge", q: "Percentage of Earth's surface covered with water:", a: "c", exp: "Approximately 71% of Earth is water.", options: { a: "29%", b: "50%", c: "71%", d: "85%" } },
+    { section: "General Knowledge", q: "Major Kharif crop in Pakistan (monsoon):", a: "d", exp: "Rice is the primary Kharif crop listed.", options: { a: "Wheat", b: "Gram", c: "Mustard", d: "Rice" } },
+    { section: "General Knowledge", q: "Indus Waters Treaty signed year:", a: "b", exp: "Signed in 1960 between Pakistan and India.", options: { a: "1958", b: "1960", c: "1962", d: "1965" } },
+    { section: "General Knowledge", q: "Z.A. Bhutto introduced nationalization in:", a: "c", exp: "Major nationalization occurred in 1972.", options: { a: "1975", b: "1974", c: "1972", d: "1977" } },
+    { section: "General Knowledge", q: "Selling surplus cotton to other nations is:", a: "c", exp: "Selling goods abroad is called Export.", options: { a: "Import", b: "Domestic trade", c: "Export", d: "Barter trade" } },
+    { section: "General Knowledge", q: "Climatic region <250mm rainfall (West side):", a: "c", exp: "Deserts are characterized by very low rainfall.", options: { a: "Equatorial", b: "Monsoon", c: "Hot Desert Region", d: "Tundra" } },
+    { section: "General Knowledge", q: "Institution for 5-year plans in Pakistan:", a: "c", exp: "The Planning Commission handles economic development plans.", options: { a: "State Bank", b: "FBR", c: "Planning Commission", d: "NEC" } },
+    { section: "General Knowledge", q: "Liaquat-Nehru Pact (1950) consequence:", a: "c", exp: "It established a mechanism to protect minority rights.", options: { a: "Resolved Kashmir", b: "Financial assets", c: "Mechanism to protect the rights of minorities in both countries", d: "Punjab boundary" } },
+    { section: "General Knowledge", q: "Economic motive of Columbus & Da Gama:", a: "c", exp: "Seeking new trade routes to Asian wealth.", options: { a: "Religion", b: "Settlement", c: "To find new sea routes for trade and access to the wealth of Asia", d: "Research" } },
+    { section: "General Knowledge", q: "Shift from Ayub era to Bhutto era:", a: "c", exp: "Shift from private industrial growth to socialist nationalization.", options: { a: "Industry size", b: "Privatization shift", c: "Industrial growth via the private sector to nationalization and socialist reforms", d: "Agrarian shift" } },
+    
+    // PEDAGOGY
+    { section: "Pedagogy", q: "Learner who prefers hands-on lab work:", a: "b", exp: "Kinesthetic learners learn by doing.", options: { a: "Visual", b: "Kinesthetic", c: "Aural", d: "Read/Write" } },
+    { section: "Pedagogy", q: "Method allows free ideas, no criticism:", a: "b", exp: "Brainstorming encourages uninhibited idea sharing.", options: { a: "Case Study", b: "Brainstorming", c: "Story Telling", d: "Team Teaching" } },
+    { section: "Pedagogy", q: "Teacher tells a tale in history class:", a: "b", exp: "Narrating events is Story Telling.", options: { a: "Brainstorming", b: "Story Telling", c: "Case Study", d: "Discussion" } },
+    { section: "Pedagogy", q: "Student remembers diagrams, forgets spoken words:", a: "c", exp: "Visual aids benefit students who learn through sight.", options: { a: "Text-based", b: "Physical", c: "Use colour-coded visual aids", d: "Oral" } },
+    { section: "Pedagogy", q: "Vygotsky's ZPD refers to:", a: "b", exp: "Tasks a child can do with support.", options: { a: "Independent", b: "Skills children can perform with guidance", c: "Reflexes", d: "Beyond capacity" } },
+    { section: "Pedagogy", q: "Short child with normal growth rate:", a: "a", exp: "This is usually a normal variation.", options: { a: "Experiencing a normal growth variation", b: "Malnourished", c: "Delayed", d: "Medical intervention" } },
+    { section: "Pedagogy", q: "Bloom's Taxonomy use in planning:", a: "b", exp: "Used to define specific learning goals.", options: { a: "Grouping", b: "Define learning objectives", c: "Rules", d: "Aids" } },
+    { section: "Pedagogy", q: "Correct lesson planning sequence:", a: "b", exp: "Objectives (SLO) first, then Activities, then Assessment.", options: { a: "Act-SLO-Ass", b: "SLOs → Activities → Assessment", c: "Ass-Act-SLO", d: "Act-Ass-SLO" } },
+    { section: "Pedagogy", q: "Use of praise, nods, and encouraging words:", a: "a", exp: "This is the skill of Reinforcement.", options: { a: "Reinforcement skill", b: "Probing skill", c: "Closure skill", d: "Introduction skill" } },
+    { section: "Pedagogy", q: "Teacher asks follow-up questions for depth:", a: "b", exp: "This is Probing.", options: { a: "Stimulus variation", b: "Probing skill", c: "Demonstration", d: "Non-verbal" } },
+    { section: "Pedagogy", q: "Quiz at end of lesson to check understanding:", a: "c", exp: "Checking learning during the process is Formative.", options: { a: "Summative", b: "Diagnostic", c: "A formative assessment", d: "Standardized" } },
+    { section: "Pedagogy", q: "Good sources of Feedback EXCEPT:", a: "d", exp: "Vague comments do not provide useful feedback.", options: { a: "Teacher", b: "Peer", c: "Self", d: "Vague comments" } },
+    { section: "Pedagogy", q: "Why was 'Reading' added to STREAM?", a: "b", exp: "To promote literacy alongside technical skills.", options: { a: "Acronym length", b: "To encourage creativity, reading and thinking", c: "Reduce English", d: "Only literacy" } },
+    { section: "Pedagogy", q: "In STEAM, programming circuit diagrams mixes:", a: "a", exp: "Science, Art (design), and Technology (programming).", options: { a: "Science + Arts + Technology", b: "Math + History", c: "Eng + Geog", d: "Arts + PE" } },
+    { section: "Pedagogy", q: "Flipped Learning is a:", a: "c", exp: "It inverts the traditional classroom structure.", options: { a: "Behavior theory", b: "Design model", c: "Pedagogical approach that inverts conventional classroom learning", d: "Cognition" } },
+    { section: "Pedagogy", q: "Blended Learning is:", a: "b", exp: "Mixing online materials with face-to-face learning.", options: { a: "M-learning", b: "Combines online educational materials and opportunities for interaction online with traditional place-based", c: "Conventional only", d: "Traditional only" } },
+    { section: "Pedagogy", q: "Effective feedback suggestions EXCEPT:", a: "d", exp: "Using only one mode is less effective.", options: { a: "Understand goals", b: "Quality info", c: "Self-assessment", d: "Always use one mode of feedback" } },
+    { section: "Pedagogy", q: "Misconceptions about classroom management EXCEPT:", a: "a", exp: "Classes are indeed heterogeneous (mixed).", options: { a: "Classrooms are not homogeneous", b: "Quiet = best", c: "Goal = peace only", d: "Relies on threat" } },
+    { section: "Pedagogy", q: "80% class missed the same question:", a: "b", exp: "Indicates issues with the question or teaching method.", options: { a: "Didn't study", b: "The question may be poorly worded, or the concept may not have been taught effectively", c: "Too difficult", d: "Low-achieving" } },
+    { section: "Pedagogy", q: "Teacher stands near whispering students:", a: "d", exp: "Using Proximity to manage behavior.", options: { a: "Logical consequence", b: "Negative reinforcement", c: "Ignoring", d: "Using proximity to manage minor misbehaviour without disrupting the flow of the lesson" } },
+
+    // BIOLOGY
+    { section: "Biology", q: "Checkpoints altered results in:", a: "b", exp: "Uncontrolled cell division leads to Cancer.", options: { a: "Hypertension", b: "Cancer", c: "Diabetes", d: "Cataract" } },
+    { section: "Biology", q: "Fungus on decaying fruit:", a: "b", exp: "Organisms feeding on dead matter are Saprophytes.", options: { a: "Parasite", b: "Saprophyte", c: "Symbiont", d: "Autotroph" } },
+    { section: "Biology", q: "Antibiotics prescribed for infection by:", a: "c", exp: "Antibiotics treat bacterial infections.", options: { a: "Fungi", b: "Virus", c: "Bacteria", d: "Protozoa" } },
+    { section: "Biology", q: "Loosely attached non-protein enzyme part:", a: "a", exp: "This is a Co-factor.", options: { a: "Co-factor", b: "Active Site", c: "Prosthetic group", d: "Inhibitor" } },
+    { section: "Biology", q: "Unassembled proteins organelle:", a: "c", exp: "Ribosomes assemble proteins.", options: { a: "Mitochondria", b: "Golgi", c: "Ribosome", d: "ER" } },
+    { section: "Biology", q: "Mitochondria inner membrane process:", a: "b", exp: "The ETC occurs here.", options: { a: "Glycolysis", b: "Electron transport chain", c: "Pyruvate", d: "Decarboxylation" } },
+    { section: "Biology", q: "Species divergence in forest:", a: "c", exp: "Evolution to fill niches is Adaptive.", options: { a: "Gradual", b: "Convergent", c: "Adaptive evolution", d: "Parallel" } },
+    { section: "Biology", q: "Insecticide directly affects:", a: "b", exp: "Primary consumers (insects) are hit first.", options: { a: "Producers", b: "Primary Consumers", c: "Secondary", d: "Tertiary" } },
+    { section: "Biology", q: "Algae are plant-like because:", a: "c", exp: "They can perform photosynthesis.", options: { a: "Flagella", b: "Decay", c: "They can perform photosynthesis", d: "Chitin" } },
+    { section: "Biology", q: "Heart rate/Oxygen coordination:", a: "c", exp: "Link between breathing and blood flow.", options: { a: "Dig/Exc", b: "Skel/Dig", c: "Respiratory and Circulatory Systems", d: "End/Exc" } },
+    { section: "Biology", q: "Homologous structures support evolution by:", a: "c", exp: "They indicate a common ancestor.", options: { a: "Vestigial", b: "Same function", c: "They show common ancestry", d: "Convergent" } },
+    { section: "Biology", q: "Removing algae decreases fish population because:", a: "b", exp: "Algae provide the food base and oxygen.", options: { a: "Harm fish", b: "Algae provide CO2 and food for fish", c: "Quality", d: "Consume fish" } },
+
+    // CHEMISTRY
+    { section: "Chemistry", q: "X-rays produced by cathode rays hitting:", a: "b", exp: "X-rays form when high-energy electrons hit metal.", options: { a: "Non-Metal", b: "Metal", c: "Material", d: "Gas" } },
+    { section: "Chemistry", q: "Packed to scattered circles change:", a: "a", exp: "Liquid to Gas transition (Boiling).", options: { a: "Boiling", b: "Condensation", c: "Evaporation", d: "Sublimation" } },
+    { section: "Chemistry", q: "Mass of MgO from 21g MgCO3:", a: "c", exp: "Stoichiometry calculation (ratio 1:1).", options: { a: "1.9g", b: "4.0g", c: "10.0g", d: "40.0g" } },
+    { section: "Chemistry", q: "Soap-making process:", a: "b", exp: "Hydrolysis of fats by base (Saponification).", options: { a: "Plantation", b: "Saponification", c: "Deposition", d: "Distillation" } },
+    { section: "Chemistry", q: "Redox: electrons transferred from:", a: "b", exp: "Reducing agents lose electrons.", options: { a: "Oxidizing", b: "Reducing agent", c: "Catalyst", d: "Inert" } },
+    { section: "Chemistry", q: "Gas with both acid and alkali mixture:", a: "a", exp: "Ammonium + alkali (NH3) and Carbonate + acid (CO2).", options: { a: "Ammonium ions and carbonate ions", b: "Ammonium/Oxide", c: "H/Carbonate", d: "H/Oxide" } },
+    { section: "Chemistry", q: "Endothermic change:", a: "b", exp: "Breaking bonds (Water decomposition) takes energy.", options: { a: "H+Cl", b: "H2O(g) → 2H(g) + O2(g)", c: "Liquid to Solid", d: "2H2+O2" } },
+    { section: "Chemistry", q: "Does NOT increase rate via collision nature:", a: "a", exp: "Catalyst lowers activation energy, doesn't change collisions.", options: { a: "Adding a catalyst", b: "Pressure", c: "Surface area", d: "Temperature" } },
+    { section: "Chemistry", q: "Titration preparation suitable for:", a: "d", exp: "Titration requires both reactants to be soluble.", options: { a: "Ins/Ins", b: "Ins/Sol", c: "Sol/Ins", d: "A soluble acid with a soluble base" } },
+    { section: "Chemistry", q: "NOT describe equilibrium:", a: "c", exp: "Kc is constant at equilibrium.", options: { a: "Equal rate", b: "Closed", c: "Kc increases as the reaction progresses", d: "Constant conc" } },
+    { section: "Chemistry", q: "Weak acid property NOT true:", a: "b", exp: "Acids have pH < 7.", options: { a: "Salt with NaOH", b: "It has a pH of between 8 and 9", c: "Partly dissociated", d: "Reacts with Na2CO3" } },
+    { section: "Chemistry", q: "Bonding in KCl and Methane:", a: "c", exp: "KCl is Ionic, Methane is Covalent.", options: { a: "Ion/Ion", b: "Cov/Ion", c: "Ionic / Covalent", d: "Cov/Cov" } },
+
+    // PHYSICS
+    { section: "Physics", q: "Rate of change of velocity:", a: "c", exp: "Acceleration is defined as dv/dt.", options: { a: "Displacement", b: "Speed", c: "Acceleration", d: "Momentum" } },
+    { section: "Physics", q: "Boyle's law constant T:", a: "b", exp: "P1V1 = P2V2 (PV=constant).", options: { a: "P prop V", b: "PV = constant", c: "P prop T", d: "V prop T" } },
+    { section: "Physics", q: "Velocity of sound maximum in:", a: "c", exp: "Sound travels fastest in Solids (Steel).", options: { a: "Air", b: "Water", c: "Steel", d: "Vacuum" } },
+    { section: "Physics", q: "Momentum 0.5kg at 4 m/s:", a: "c", exp: "p = m x v = 0.5 x 4 = 2.0.", options: { a: "1.0 Ns", b: "1.5 Ns", c: "2.0 Ns", d: "2.5 Ns" } },
+    { section: "Physics", q: "Speed of sound in air (room temp):", a: "c", exp: "Standard speed is approx 340 m/s.", options: { a: "200 m/s", b: "300 m/s", c: "340 m/s", d: "400 m/s" } },
+    { section: "Physics", q: "Two 4uF in series:", a: "a", exp: "1/Ct = 1/4 + 1/4 = 1/2. Ct = 2uF.", options: { a: "2 uF", b: "10 uF", c: "24 uF", d: "1 uF" } },
+    { section: "Physics", q: "Binary 1+1:", a: "d", exp: "1+1 = 10 (binary for 2).", options: { a: "11", b: "01", c: "00", d: "10" } },
+    { section: "Physics", q: "Atom mass concentration:", a: "c", exp: "Mass is in the Nucleus.", options: { a: "Electrons", b: "Protons", c: "Nucleus", d: "Orbitals" } },
+    { section: "Physics", q: "Energy due to motion:", a: "b", exp: "Kinetic energy.", options: { a: "PE", b: "Kinetic energy", c: "Thermal", d: "Work" } },
+    { section: "Physics", q: "F and C scales coincide at:", a: "d", exp: "At -40 degrees.", options: { a: "0", b: "100", c: "40", d: "-40 degrees" } },
+    { section: "Physics", q: "Bohr's model electrons:", a: "b", exp: "Circular stationary orbits.", options: { a: "Elliptical", b: "Stationary circular orbits", c: "Random", d: "Spiral" } },
+    { section: "Physics", q: "Telescope uses:", a: "a", exp: "Typically two convex lenses.", options: { a: "Two convex lenses", b: "Two concave", c: "Mix", d: "Prism" } },
+
+    // MATH
+    { section: "Mathematics", q: "Divisible by all given numbers:", a: "d", exp: "LCM.", options: { a: "Factor", b: "Multiple", c: "HCF", d: "LCM" } },
+    { section: "Mathematics", q: "10 slices, eat 4. % NOT eaten:", a: "d", exp: "6/10 = 60%.", options: { a: "20%", b: "30%", c: "40%", d: "60%" } },
+    { section: "Mathematics", q: "20% of price is 120. Total:", a: "a", exp: "120/0.2 = 600.", options: { a: "600", b: "720", c: "1200", d: "480" } },
+    { section: "Mathematics", q: "Red:Blue 3:2. Red 21, Blue:", a: "b", exp: "3=21, 1=7, 2=14.", options: { a: "7", b: "14", c: "21", d: "28" } },
+    { section: "Mathematics", q: "Sugar 100% more than Wheat. Ratio:", a: "b", exp: "1:2 (Sugar is twice). Ratio S:W is 2:1.", options: { a: "1:2", b: "2:1", c: "1:3", d: "3:1" } },
+    { section: "Mathematics", q: "Sum 60, Saeed double son:", a: "b", exp: "40 + 20 = 60.", options: { a: "30", b: "40", c: "45", d: "33.33" } },
+    { section: "Mathematics", q: "Centre of A(-5,6) and B(3,-4):", a: "b", exp: "Midpoint (-1, 1).", options: { a: "(1,-1)", b: "(-1, 1)", c: "(-2, 2)", d: "(2,-2)" } },
+    { section: "Mathematics", q: "Distance around 2D shape:", a: "b", exp: "Perimeter.", options: { a: "Diameter", b: "Perimeter", c: "Area", d: "Surface" } },
+    { section: "Mathematics", q: "Simple product P, R, T:", a: "a", exp: "Simple interest formula.", options: { a: "Simple", b: "Compound", c: "Continuous", d: "Discrete" } },
+    { section: "Mathematics", q: "Sentence with unknowns:", a: "c", exp: "Open Sentence.", options: { a: "True", b: "False", c: "Open Sentence", d: "Closed" } },
+    { section: "Mathematics", q: "Equal chances events:", a: "c", exp: "Equally likely.", options: { a: "Simple", b: "Disjoint", c: "Equally likely events", d: "Equal" } },
+    { section: "Mathematics", q: "6 avg 50k, 4 avg 75k. Total:", a: "c", exp: "300k vs 300k. Same.", options: { a: "1st > 2nd", b: "2nd > 1st", c: "1st & 2nd groups are same", d: "1st half" } },
+
+    // COMPUTER
+    { section: "Computer", q: "NOT a web design tool:", a: "d", exp: "Oracle is a database.", options: { a: "WordPress", b: "Figma", c: "Wix", d: "Oracle" } },
+    { section: "Computer", q: "OSI model layers:", a: "b", exp: "7 layers.", options: { a: "5", b: "7", c: "4", d: "6" } },
+    { section: "Computer", q: "Data type for address:", a: "b", exp: "String.", options: { a: "Integer", b: "String", c: "Character", d: "Float" } },
+    { section: "Computer", q: "Branch of AI:", a: "b", exp: "Machine learning.", options: { a: "Prog", b: "Machine learning", c: "Deep", d: "Micro" } },
+    { section: "Computer", q: "NOT an OS function:", a: "d", exp: "Text editing is an app function.", options: { a: "Booting", b: "Memory", c: "I/O", d: "Text editing" } },
+    { section: "Computer", q: "Spreadsheet software:", a: "d", exp: "MS Excel.", options: { a: "PPT", b: "Word", c: "Access", d: "MS Excel" } },
+    { section: "Computer", q: "Machine Language code:", a: "d", exp: "Binary (0s and 1s).", options: { a: "Print", b: "Cout", c: "Move", d: "10101110111101111" } },
+    { section: "Computer", q: "User friendly interface:", a: "c", exp: "GUI.", options: { a: "MS DOS", b: "Apple DOS", c: "GUI", d: "Linux" } },
+    { section: "Computer", q: "Uniquely identify record:", a: "c", exp: "Primary key.", options: { a: "Foreign", b: "Composite", c: "Primary key", d: "Table" } },
+    { section: "Computer", q: "1st Gen computer:", a: "b", exp: "ENIAC.", options: { a: "IBM 7094", b: "ENIAC", c: "IBM 1401", d: "Intel" } },
+    { section: "Computer", q: "Classify based on size:", a: "c", exp: "Mainframe, Mini, Super, Micro.", options: { a: "Analog", b: "Gen Purpose", c: "Mainframe, mini frame, supercomputer, microcomputer", d: "Core i3" } },
+    { section: "Computer", q: "5 components of comm system:", a: "a", exp: "Msg, Sender, Receiver, Medium, Protocol.", options: { a: "Message, sender, receiver, medium, protocol", b: "Network", c: "Signal", d: "Computer" } }
+];
+
+
+function startQuiz() {
+    userName = document.getElementById('username').value.trim();
+    if(!userName) { alert("Please enter your name!"); return; }
+
+    // Send initial entry to sheet
+    fetch(`${SCRIPT_URL}?action=start&name=${encodeURIComponent(userName)}`, { method: 'POST', mode: 'no-cors' });
+
+    document.getElementById('start-screen').style.display = "none";
+    document.getElementById('quiz-area').style.display = "block";
+    document.getElementById('score-float').style.display = "block";
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const data = quizData[currentIdx];
+    document.getElementById('section-label').innerText = data.section;
+    document.getElementById('progress').innerText = `Question ${currentIdx + 1} of ${quizData.length}`;
+    document.getElementById('q-text').innerText = data.q;
+    
+    const list = document.getElementById('options-list');
+    list.innerHTML = "";
+    document.getElementById('explanation-box').style.display = "none";
+    document.getElementById('next-btn').style.display = "none";
+
+    Object.entries(data.options).forEach(([key, val]) => {
+        const li = document.createElement('li');
+        li.innerText = `${key.toUpperCase()}. ${val}`;
+        li.onclick = () => check(key, li);
+        list.appendChild(li);
+    });
+}
+
+function check(choice, el) {
+    const data = quizData[currentIdx];
+    const items = document.querySelectorAll('.options li');
+    items.forEach(li => li.classList.add('disabled'));
+
+    if(choice === data.a) {
+        el.classList.add('correct');
+        score++;
+        document.getElementById('live-score').innerText = score;
+    } else {
+        el.classList.add('incorrect');
+        items.forEach(li => {
+            if(li.innerText.startsWith(data.a.toUpperCase() + ".")) li.classList.add('correct');
+        });
+    }
+    document.getElementById('exp-text').innerText = data.exp;
+    document.getElementById('explanation-box').style.display = "block";
+    document.getElementById('next-btn').style.display = "block";
+}
+
+function nextQuestion() {
+    currentIdx++;
+    if(currentIdx < quizData.length) {
+        loadQuestion();
+    } else {
+        showFinal();
+    }
+}
+
+function finalizeData() {
+    if (hasFinished || !userName) return;
+    const finalUrl = `${SCRIPT_URL}?action=finish&name=${encodeURIComponent(userName)}&score=${score}`;
+    
+    // Using beacon for reliability on close
+    navigator.sendBeacon(finalUrl);
+    hasFinished = true;
+}
+
+// Update score if user closes tab
+window.addEventListener("beforeunload", finalizeData);
+
+function showFinal() {
+    finalizeData();
+    document.getElementById('quiz-area').style.display = "none";
+    document.getElementById('score-float').style.display = "none";
+    document.getElementById('final-screen').style.display = "block";
+    document.getElementById('thank-you').innerText = `Well done, ${userName}!`;
+    document.getElementById('total-score').innerText = `${score} / ${quizData.length}`;
+}
+</script>
+</body>
+</html>
